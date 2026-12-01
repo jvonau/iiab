@@ -4,7 +4,7 @@
 
 ---
 collections:
-  - name: community.general
+#  - name: community.general
   - name: ansible.mariadb
   - name: community.postgresql
   - name: ansible.posix    # 2020-11-28: For ~3 modules below...
