@@ -1,3 +1,10 @@
+- name: "Update /root/.my.cnf file from template"
+  template:
+    src: my.cnf.j2
+    dest: /root/.my.cnf
+    owner: root
+    mode: '0600'
+
 - name: Enable & Start MySQL ({{ mysql_service }}) systemd service, if mysql_enabled
   systemd:
     name: "{{ mysql_service }}"
