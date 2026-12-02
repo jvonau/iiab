@@ -50,12 +50,13 @@
 # OS's have finally caught up - default timeout is now 900 seconds:
 # https://github.com/iiab/iiab/pull/2936
 
-- name: "Install /root/.my.cnf file from template -- used to contain root password credential, prior to 2020-08-24: https://github.com/iiab/iiab/pull/2488"
-  template:
-    src: my.cnf.j2
-    dest: /root/.my.cnf
-    owner: root
-    mode: '0600'
+# 2026-12-02 was used with the now disabled actions below the systemd stanza
+#- name: "Install /root/.my.cnf file from template -- used to contain root password credential, prior to 2020-08-24: https://github.com/iiab/iiab/pull/2488"
+#  template:
+#    src: my.cnf.j2
+#    dest: /root/.my.cnf
+#    owner: root
+#    mode: '0600'
 
 - name: Restart MySQL systemd service ({{ mysql_service }}) to permit configuration
   systemd_service:
