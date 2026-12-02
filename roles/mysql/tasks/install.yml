@@ -59,9 +59,9 @@
 #    mode: '0600'
 
 - name: Restart MySQL systemd service ({{ mysql_service }}) to permit configuration
-  systemd_service:
+  systemd:
     name: "{{ mysql_service }}"
-    state: restarted
+    state: started
   when: not is_proot
 
 - name: Restart 'mysql' via pdsm (proot)
