@@ -7,7 +7,15 @@
     mode: '0600'
 
 - name: Disable and Stop previous mysql.sock workaround if present
-  shell: systemctl is-enabled --quiet mariadb-runtime-directory-symlink.service && systemctl disable --now mariadb-runtime-directory-symlink.service
+  shell:
+    executable: /bin/bash
+    cmd: |
+      if systemctl list-unit-files mariadb-runtime-directory-symlink.service >/dev/null 2>&1; then
+        echo "exists - disabling"
+        systemctl disable --now mariadb-runtime-directory-symlink.service
+      else
+        echo "not present"
+      fi
 
 - name: Enable & Start ({{ mysql_service }}) systemd service, if mysql_enabled
   systemd:
