@@ -202,11 +202,6 @@
   with_items:
     - "{{ lan_list_result.stdout_lines }}"
 
-- name: Debugging lan_list_exclude
-  debug:
-    var: "{{ lan_list_exclude.stdout_lines }}"
-  when: lan_list_exclude.stdout_lines is defined
-
 # If 2 interfaces found in gateway mode, with one wifi, declare other to be wan
 #- name: In gateway mode with one wifi adapter, the other is WAN
 #  set_fact:
@@ -215,12 +210,11 @@
 #      num_lan_interfaces: "1"
 #  when: iiab_lan_enabled and iiab_wan_enabled and num_lan_interfaces == "2" and discovered_wireless_iface != "none" and iiab_wan_iface == "none"
 
-# Select an adapter that is not WAN and not wireless
-# if there is more than one the last one wins
+# Select adapters that is not WAN and not wireless
 - name: Set discovered_wired_iface if present
   set_fact:
     discovered_wired_iface: "{{ item | trim }}"
-  when: lan_list_result.stdout_lines is defined and item | trim != discovered_wireless_iface
+  when: lan_list_result.stdout_lines is defined and lan_list_exclude.stdout_lines is defined and item | trim != discovered_wireless_iface
   with_items:
     - "{{ lan_list_result.stdout_lines | difference(lan_list_exclude.stdout_lines) }}"
 
