@@ -109,10 +109,10 @@
 
 # Ongoing rework (e.g. PR #2652) arising from ansible.posix collection changes:
 - name: "4 network settings in /etc/sysctl.conf -- e.g. disabling IPv6 (this might be overkill, as IPv6 should really only be disabled on the LAN side, i.e. br0)"
-  sysctl:    # Places these settings in /etc/sysctl.conf, to survive reboot
+  sysctl:    # Places these settings in /etc/sysctl.d/99-iiab_network.conf, to survive reboot
     name: "{{ item.name }}"
     value: "{{ item.value }}"
-    sysctl_file: /etc/sysctl.d/iiab_network.conf
+    sysctl_file: /etc/sysctl.d/99-iiab_network.conf
     state: present
     reload: "{{ is_container is undefined }}"
   with_items:
