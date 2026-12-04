@@ -195,8 +195,8 @@
   when: num_lan_interfaces != 0    # Var type 'integer' starting w/ ansible-core 2.19 -- previously var type had been 'AnsibleUnsafeText'
   register: lan_list_result
 
-- name: Check for bridges in lan_list_result
-  ansible.builtin.shell:
+- name: Check for bridges in LAN list
+  shell:
     cmd: ip -o link show {{ item | trim }} | grep -w master
   when: (lan_list_result.stdout_lines | default([])) | length > 0
   register: lan_list_exclude
@@ -210,21 +210,28 @@
     - lan_list_result
     - lan_list_exclude
 
-- name: Set discovered_wired_iface if present
-  ansible.builtin.set_fact:
+# this value is for recording and gating other tasks lets keep it simple for a single interface
+- name: Set 'discovered_wired_iface' that is not part of a bridge
+  set_fact:
     discovered_wired_iface: "{{ item | trim }}"
-  vars:
-    bridged_ifaces: >-
-      {{
-        (lan_list_exclude.results.stdout_lines | default([]))
-        | selectattr('rc', 'defined')
-        | selectattr('rc', 'equalto', 0)
-        | map(attribute='item')
-        | list
-      }}
-  when:
-    - (lan_list_result.stdout_lines | default([])) | length > 0
-  loop: "{{ (lan_list_result.stdout_lines | default([])) | difference(bridged_ifaces) }}"
+  when: lan_list_result.stdout is defined and item | trim != lan_list_exclude.stdout | trim
+  loop: "{{ lan_list_result.stdout_lines }}"
+
+#- name: Set discovered_wired_iface if present
+#  ansible.builtin.set_fact:
+#    discovered_wired_iface: "{{ item | trim }}"
+#  vars:
+#    bridged_ifaces: >-
+#      {{
+#        (lan_list_exclude.results.stdout_lines | default([]))
+#        | selectattr('rc', 'defined')
+#        | selectattr('rc', 'equalto', 0)
+#        | map(attribute='item')
+#        | list
+#      }}
+#  when:
+#    - (lan_list_result.stdout_lines | default([])) | length > 0
+#  loop: "{{ (lan_list_result.stdout_lines | default([])) | difference(bridged_ifaces) }}"
 
 - name: Fake out detection if rpi_image is defined
   set_fact:
