@@ -189,34 +189,42 @@
   set_fact:
     num_lan_interfaces: "{{ num_lan_interfaces_result.stdout | int }}"
 
-# LAN - pick non WAN's
+#LAN - pick non WAN's
 - name: Create list of LAN (non WAN) ifaces
   shell: ls /sys/class/net | grep -v {{ virtual_network_devices }} -e {{ discovered_wireless_iface }} -e {{ device_gw }} -e {{ exclude_devices }}
   when: num_lan_interfaces != 0    # Var type 'integer' starting w/ ansible-core 2.19 -- previously var type had been 'AnsibleUnsafeText'
   register: lan_list_result
 
 - name: Check for bridges in lan_list_result
-  shell: ip a | grep "{{ item | trim }}" | grep master
-  when: lan_list_result.stdout_lines is defined
+  ansible.builtin.shell:
+    cmd: ip -o link show {{ item | trim }} | grep -w master
+  when: (lan_list_result.stdout_lines | default([])) | length > 0
   register: lan_list_exclude
-  with_items:
-    - "{{ lan_list_result.stdout_lines }}"
+  loop: "{{ lan_list_result.stdout_lines | default([]) }}"
+  failed_when: lan_list_exclude.rc not in [0, 1]
 
-# If 2 interfaces found in gateway mode, with one wifi, declare other to be wan
-#- name: In gateway mode with one wifi adapter, the other is WAN
-#  set_fact:
-#      iiab_wan_iface: "{{ discovered_lan_iface }}"
-#      iiab_lan_iface: "{{ discovered_wireless_iface }}"
-#      num_lan_interfaces: "1"
-#  when: iiab_lan_enabled and iiab_wan_enabled and num_lan_interfaces == "2" and discovered_wireless_iface != "none" and iiab_wan_iface == "none"
+- name: Inspect registered variable structures
+  ansible.builtin.debug:
+    var: "{{ item }}"
+  loop:
+    - lan_list_result
+    - lan_list_exclude
 
-# Select adapters that is not WAN and not wireless
 - name: Set discovered_wired_iface if present
-  set_fact:
+  ansible.builtin.set_fact:
     discovered_wired_iface: "{{ item | trim }}"
-  when: lan_list_result.stdout_lines is defined and lan_list_exclude.stdout_lines is defined and item | trim != discovered_wireless_iface
-  with_items:
-    - "{{ lan_list_result.stdout_lines | difference(lan_list_exclude.stdout_lines) }}"
+  vars:
+    bridged_ifaces: >-
+      {{
+        (lan_list_exclude.results.stdout_lines | default([]))
+        | selectattr('rc', 'defined')
+        | selectattr('rc', 'equalto', 0)
+        | map(attribute='item')
+        | list
+      }}
+  when:
+    - (lan_list_result.stdout_lines | default([])) | length > 0
+  loop: "{{ (lan_list_result.stdout_lines | default([])) | difference(bridged_ifaces) }}"
 
 - name: Fake out detection if rpi_image is defined
   set_fact:
