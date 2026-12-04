@@ -59,6 +59,9 @@ jobs:
           # ls -la /opt    # az, containerd, google, hostedtoolcache, microsoft, mssql-tools, pipx, pipx_bin, post-generation, runner, vsts
           # apt update && apt dist-upgrade -y && apt autoremove -y
 
+      - name: Check network
+        run: ip a
+
       - name: Install Ansible
         run: sudo /opt/iiab/iiab/scripts/ansible
 
