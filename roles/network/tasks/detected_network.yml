@@ -197,7 +197,7 @@
 
 - name: Check for bridges in LAN list
   shell:
-    cmd: ip -o link show {{ item | trim }} | grep -w master
+    cmd: ip -o link show {{ item | trim }} | grep -w master | awk -F ":" '{print $2}'
   when: (lan_list_result.stdout_lines | default([])) | length > 0
   register: lan_list_exclude
   loop: "{{ lan_list_result.stdout_lines | default([]) }}"
@@ -210,11 +210,11 @@
     - lan_list_result
     - lan_list_exclude
 
-# this value is for recording and gating other tasks lets keep it simple for a single interface
+# this value is for recording and gating other tasks lets keep it simple for a single interface but the last match wins
 - name: Set 'discovered_wired_iface' that is not part of a bridge
   set_fact:
     discovered_wired_iface: "{{ item | trim }}"
-  when: lan_list_result.stdout is defined and item | trim != lan_list_exclude.results | map(attribute='stdout_lines') | flatten | split(':', 2)
+  when: lan_list_exclude.results.rc = 1 and lan_list_result.stdout is defined and item | trim != lan_list_exclude.results | map(attribute='stdout') | flatten
   loop: "{{ lan_list_result.stdout_lines }}"
 
 #- name: Set discovered_wired_iface if present
