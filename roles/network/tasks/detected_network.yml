@@ -214,8 +214,11 @@
 - name: Set 'discovered_wired_iface' that is not part of a bridge
   set_fact:
     discovered_wired_iface: "{{ item | trim }}"
-  when: lan_list_exclude.results.rc == 1 and lan_list_result.stdout is defined and item | trim != lan_list_exclude.results | map(attribute='stdout') | flatten
   loop: "{{ lan_list_result.stdout_lines }}"
+  when:
+    - lan_list_result.stdout is defined
+    - lan_list_exclude.results | selectattr('rc', 'equalto', 0) | list | length > 0
+    - item | trim not in (lan_list_exclude.results | map(attribute='stdout') | flatten)
 
 #- name: Set discovered_wired_iface if present
 #  ansible.builtin.set_fact:
