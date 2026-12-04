@@ -214,7 +214,7 @@
 - name: Set 'discovered_wired_iface' that is not part of a bridge
   set_fact:
     discovered_wired_iface: "{{ item | trim }}"
-  when: lan_list_result.stdout is defined and item | trim != lan_list_exclude.results | map(attribute='stdout_lines') | flatten
+  when: lan_list_result.stdout is defined and item | trim != lan_list_exclude.results | map(attribute='stdout_lines') | flatten | split(':', 2)
   loop: "{{ lan_list_result.stdout_lines }}"
 
 #- name: Set discovered_wired_iface if present
