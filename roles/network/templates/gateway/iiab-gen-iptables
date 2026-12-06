@@ -68,36 +68,6 @@ sshd_port=$(iiab_var_value sshd_port)
 gui_port=$(iiab_var_value gui_port)
 block_DNS=$(iiab_var_value block_DNS)
 
-azuracast_ports=$(iiab_var_value azuracast_port_range_prefix)000:$(iiab_var_value azuracast_port_range_prefix)100
-azuracast_https_port=$(iiab_var_value azuracast_https_port)
-azuracast_http_port=$(iiab_var_value azuracast_http_port)
-calibre_port=$(iiab_var_value calibre_port)
-calibreweb_port=$(iiab_var_value calibreweb_port)
-cups_port=$(iiab_var_value cups_port)
-internetarchive_port=$(iiab_var_value internetarchive_port)
-jupyterhub_port=$(iiab_var_value jupyterhub_port)
-kalite_server_port=$(iiab_var_value kalite_server_port)
-kiwix_port=$(iiab_var_value kiwix_port)
-kolibri_http_port=$(iiab_var_value kolibri_http_port)
-luanti_port=$(iiab_var_value luanti_port)
-mosquitto_port=$(iiab_var_value mosquitto_port)
-nodered_port=$(iiab_var_value nodered_port)
-
-pbx_enabled=$(iiab_var_value pbx_enabled)
-pbx_http_port=$(iiab_var_value pbx_http_port)
-pbx_signaling_ports_chan_sip=$(iiab_var_value pbx_signaling_ports_chan_sip)
-pbx_signaling_ports_chan_pjsip=$(iiab_var_value pbx_signaling_ports_chan_pjsip)
-pbx_data_ports=$(iiab_var_value pbx_data_ports)
-
-sugarizer_port=$(iiab_var_value sugarizer_port)
-transmission_http_port=$(iiab_var_value transmission_http_port)
-transmission_peer_port=$(iiab_var_value transmission_peer_port)
-
-samba_udp_ports=$(iiab_var_value samba_udp_ports)
-samba_tcp_mports=$(iiab_var_value samba_tcp_mports)
-
-squid_enabled=$(iiab_var_value squid_enabled)
-
 echo -e "\nports_externally_visible: "$ports_externally_visible"\n"
 if ! [ "$ports_externally_visible" -eq "$ports_externally_visible" ] 2> /dev/null; then
     echo "EXITING: an integer is required"
@@ -108,114 +78,15 @@ elif [ "$ports_externally_visible" -lt 0 ] || [ "$ports_externally_visible" -gt 
 fi
 
 # Delete all existing firewall rules
-$IPTABLES -F
+#$IPTABLES -F
 $IPTABLES -t nat -F
-$IPTABLES -X
+#$IPTABLES -X
 
-# FIRST MATCH WINS - establish iptable rules, starting at the top:
-# (verify the resulting rule set by running 'iptables -L -v')
-# New to iptables?  Run/read 'man iptables' & 'man iptables-extensions'
-
-# Always accept loopback traffic
-$IPTABLES -A INPUT -i lo -j ACCEPT
-
-# Disable access to databases, on LAN-side and WAN-side
-# SunRPC
-$IPTABLES -A INPUT -p tcp --dport 111 -j DROP
-$IPTABLES -A INPUT -p udp --dport 111 -j DROP
-# MySQL
-$IPTABLES -A INPUT -p tcp --dport 3306 -j DROP
-$IPTABLES -A INPUT -p udp --dport 3306 -j DROP
-# PostgreSQL - not needed listens on lo only
-$IPTABLES -A INPUT -p tcp --dport 5432 -j DROP
-$IPTABLES -A INPUT -p udp --dport 5432 -j DROP
-# CouchDB
-$IPTABLES -A INPUT -p tcp --dport 5984 -j DROP
-$IPTABLES -A INPUT -p udp --dport 5984 -j DROP
-
-# Allow established connections, and those not coming from the outside
-$IPTABLES -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
-$IPTABLES -A INPUT -m state --state NEW -i $lan -j ACCEPT
-
-# Allow mDNS from WAN-side too (ON PURPOSE? WHY OUT OF CURIOSITY?)
-$IPTABLES -A INPUT -p udp --dport 5353 -j ACCEPT
-
-#if [ "$wan" != "none" ] && [ "$network_mode" != "Appliance" ]; then
-if [ "$wan" != "none" ]; then
-
-    # 1 = ssh only
-    if [ "$ports_externally_visible" -ge 1 ]; then
-        $IPTABLES -A INPUT -p tcp --dport $sshd_port -m state --state NEW -i $wan -j ACCEPT
+if [ "$lan" != "none" ]; then
+    # Typically False, to keep client machines (e.g. students) off the Internet
+    if [ "$iiab_gateway_enabled" == "True" ]; then
+        $IPTABLES -A POSTROUTING -t nat -o $wan -j MASQUERADE
     fi
-
-    # 2 = ssh + http-or-https (for Admin Console's box.lan/admin too)
-    if [ "$ports_externally_visible" -ge 2 ]; then
-        # For now this is implemented using Admin Console variable "gui_port" from:
-        # https://github.com/iiab/iiab/blob/master/roles/0-init/tasks/main.yml#L87-L95
-        $IPTABLES -A INPUT -p tcp --dport $gui_port -m state --state NEW -i $wan -j ACCEPT
-    fi
-
-    # 3 = ssh + http-or-https + common IIAB services
-    if [ "$ports_externally_visible" -ge 3 ]; then
-        $IPTABLES -A INPUT -p tcp --dport $azuracast_ports -m state --state NEW -i $wan -j ACCEPT
-        $IPTABLES -A INPUT -p tcp --dport $azuracast_http_port -m state --state NEW -i $wan -j ACCEPT
-        $IPTABLES -A INPUT -p tcp --dport $azuracast_https_port -m state --state NEW -i $wan -j ACCEPT
-        $IPTABLES -A INPUT -p tcp --dport $calibre_port -m state --state NEW -i $wan -j ACCEPT
-        $IPTABLES -A INPUT -p tcp --dport $calibreweb_port -m state --state NEW -i $wan -j ACCEPT
-        $IPTABLES -A INPUT -p tcp --dport $cups_port -m state --state NEW -i $wan -j ACCEPT
-        $IPTABLES -A INPUT -p tcp --dport $internetarchive_port -m state --state NEW -i $wan -j ACCEPT
-        $IPTABLES -A INPUT -p tcp --dport $jupyterhub_port -m state --state NEW -i $wan -j ACCEPT
-        $IPTABLES -A INPUT -p tcp --dport $kalite_server_port -m state --state NEW -i $wan -j ACCEPT
-        $IPTABLES -A INPUT -p tcp --dport $kiwix_port -m state --state NEW -i $wan -j ACCEPT
-        $IPTABLES -A INPUT -p tcp --dport $kolibri_http_port -m state --state NEW -i $wan -j ACCEPT
-        $IPTABLES -A INPUT -p udp --dport $luanti_port -m state --state NEW -i $wan -j ACCEPT
-        $IPTABLES -A INPUT -p tcp --dport $mosquitto_port -m state --state NEW -i $wan -j ACCEPT
-        $IPTABLES -A INPUT -p tcp --dport $nodered_port -m state --state NEW -i $wan -j ACCEPT
-
-        if [ "$pbx_enabled" == "True" ]; then
-            $IPTABLES -A INPUT -p tcp --dport $pbx_http_port -m state --state NEW -i $wan -j ACCEPT
-            $IPTABLES -A INPUT -p udp --dport $pbx_signaling_ports_chan_sip -m state --state NEW -i $wan -j ACCEPT
-            $IPTABLES -A INPUT -p udp --dport $pbx_signaling_ports_chan_pjsip -m state --state NEW -i $wan -j ACCEPT
-            $IPTABLES -A INPUT -p udp --dport $pbx_data_ports -m state --state NEW -i $wan -j ACCEPT
-        fi
-
-        $IPTABLES -A INPUT -p tcp --dport $sugarizer_port -m state --state NEW -i $wan -j ACCEPT
-        $IPTABLES -A INPUT -p tcp --dport $transmission_http_port -m state --state NEW -i $wan -j ACCEPT
-        $IPTABLES -A INPUT -p tcp --dport $transmission_peer_port -m state --state NEW -i $wan -j ACCEPT
-    fi
-
-    # 4 = ssh + http-or-https + common IIAB services + Samba
-    if [ "$ports_externally_visible" -ge 4 ]; then
-        $IPTABLES -A INPUT -p udp --dport $samba_udp_ports -m state --state NEW -i $wan -j ACCEPT
-        $IPTABLES -A INPUT -p tcp -m multiport --dports $samba_tcp_mports -m state --state NEW -i $wan -j ACCEPT
-    fi
-
-    if [ "$lan" != "none" ]; then
-        # Typically False, to keep client machines (e.g. students) off the Internet
-        if [ "$iiab_gateway_enabled" == "True" ]; then
-            $IPTABLES -A POSTROUTING -t nat -o $wan -j MASQUERADE
-        fi
-
-        # 3 or 4 IP forwarding rules
-        $IPTABLES -A FORWARD -i $wan -o $lan -m state --state ESTABLISHED,RELATED -j ACCEPT
-        # Block https traffic except if directed at server
-        if [ "$gw_block_https" == "True" ]; then
-            $IPTABLES -A FORWARD -p tcp ! -d $lan_ip --dport 443 -j DROP
-        fi
-        # Allow outgoing connections from the LAN side
-        $IPTABLES -A FORWARD -i $lan -o $wan -j ACCEPT
-        # Don't forward from the outside to the inside
-        $IPTABLES -A FORWARD -i $wan -o $lan -j DROP
-        # Enable routing (kernel IP forwarding)
-        echo 1 > /proc/sys/net/ipv4/ip_forward
-    fi
-
-    # 5 = "all but databases"
-    if [ "$ports_externally_visible" -lt 5 ]; then
-        # Drop everything else arriving via WAN
-        $IPTABLES -A INPUT -i $wan -j DROP
-    fi
-fi
 
 # TCP & UDP block of DNS port 53 if truly nec
 if [ "$block_DNS" == "True" ]; then
