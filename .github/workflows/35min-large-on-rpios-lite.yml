@@ -128,6 +128,7 @@ jobs:
           spawn systemd-nspawn -q --network-veth --resolv-conf=off -D $env(MOUNT_DIR) -M box --boot
           expect "login: " { send "root\r" }
 
+          expect -re {#\s?$} { send "ip a\r" }
           expect -re {#\s?$} { send "apt update\r" }
           expect -re {#\s?$} { send "mkdir -p /etc/initramfs-tools/conf.d && echo 'MODULES=most' > /etc/initramfs-tools/conf.d/nspawn.conf\r" }
           expect -re {#\s?$} { send "DEBIAN_FRONTEND=noninteractive apt upgrade -y\r" }
@@ -135,6 +136,10 @@ jobs:
           expect -re {#\s?$} { send "curl -fLo /usr/sbin/iiab https://raw.githubusercontent.com/iiab/iiab-factory/master/iiab\r" }
           expect -re {#\s?$} { send "chmod 0755 /usr/sbin/iiab\r" }
           expect -re {#\s?$} { send "/usr/sbin/iiab --risky\r" }
+
+          expect -re {#\s?$} { send "ufw status verbose\r" }
+          expect -re {#\s?$} { send "iptables -L -n\r" }
+          expect -re {#\s?$} { send "iptables -t nat -L POSTROUTING -v -n\r" }
           expect {
               timeout { puts "\nTimed out waiting for IIAB Done"; exit 1 }
               "IIAB Done" { send "\r" }
