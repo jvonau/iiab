@@ -9,16 +9,16 @@
     ufw route allow in on {{ iiab_lan_iface }} out on {{ iiab_wan_iface }}
     {% endif %}
     ufw default allow outgoing on {{ iiab_wan_iface }}
-    # 0 is no access
-    ufw default deny incoming on {{ iiab_wan_iface }}
     # Backwards compatible for un-upgraded local_vars files out in the wild.
     {% if ports_externally_visible == 1 %}
-    ufw insert 1 allow in on {{ iiab_wan_iface }} to any port {{ sshd_port }}/tcp
+    ufw allow in on {{ iiab_wan_iface }} to any port {{ sshd_port }} proto tcp
     {% endif %}
     # Backwards compatible for un-upgraded local_vars files out in the wild.
     {% if ports_externally_visible >= 1 %}
-    ufw insert 2 allow in on {{ iiab_wan_iface }} to any port {{ nginx_port }}/tcp
+    ufw allow in on {{ iiab_wan_iface }} to any port {{ nginx_port }} proto tcp
     {% endif %}
+    # 0 is no access
+    ufw default deny incoming on {{ iiab_wan_iface }}
     ### discuss open ports on WAN - should just go though nginx ###
     ### To Do transmission pbx etc.... that need to respond on WAN ###
 
