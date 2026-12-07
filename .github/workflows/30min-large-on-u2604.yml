@@ -72,8 +72,6 @@ jobs:
 
       - run: sudo ufw status verbose
       - run: sudo iptables -L -n
-      - run: sudo lsmod
-      - run: sudo /usr/bin/iiab-gen-iptables
       - run: sudo systemctl status iiab-gen-iptables.service
       - run: sudo iptables -t nat -L POSTROUTING -v -n
 
