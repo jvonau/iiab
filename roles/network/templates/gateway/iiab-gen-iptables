@@ -87,7 +87,7 @@ if [ "$lan" != "none" ]; then
     if [ "$iiab_gateway_enabled" == "True" ]; then
         $IPTABLES -A POSTROUTING -t nat -o $wan -j MASQUERADE
     fi
-
+fi
 # TCP & UDP block of DNS port 53 if truly nec
 if [ "$block_DNS" == "True" ]; then
     $IPTABLES -t nat -A PREROUTING -i $lan -p tcp --dport 53 ! -d $lan_ip -j DNAT --to $lan_ip:53
