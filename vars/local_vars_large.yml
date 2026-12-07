@@ -92,7 +92,7 @@ wifi_up_down: True    # AP+STA mode: Uses "ap0" WiFi adapter for upstream WiFi
 # (e.g. to Internet) in addition to downstream WiFi (e.g. classroom hotspot).
 
 # Set True if client machines should have "passthrough" access to WAN/Internet:
-iiab_gateway_enabled: False
+iiab_gateway_enabled: True
 # CAUTION: Setting 'squid_enabled: True' (BELOW) acts as a gateway for Port 80.
 
 # See "How do I set a static IP address?" for Ethernet, in http://FAQ.IIAB.IO
