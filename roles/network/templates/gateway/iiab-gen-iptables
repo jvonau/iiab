@@ -79,7 +79,8 @@ fi
 
 # Delete all existing firewall rules
 #$IPTABLES -F
-$IPTABLES -t nat -F
+# Docker fix
+#$IPTABLES -t nat -F
 #$IPTABLES -X
 
 if [ "$lan" != "none" ]; then
