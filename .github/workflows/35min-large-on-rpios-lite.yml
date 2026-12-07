@@ -128,6 +128,7 @@ jobs:
           spawn systemd-nspawn -q --network-veth --resolv-conf=off -D $env(MOUNT_DIR) -M box --boot
           expect "login: " { send "root\r" }
 
+          expect -re {#\s?$} { send "ip a\r" }
           expect -re {#\s?$} { send "apt update\r" }
           expect -re {#\s?$} { send "mkdir -p /etc/initramfs-tools/conf.d && echo 'MODULES=most' > /etc/initramfs-tools/conf.d/nspawn.conf\r" }
           expect -re {#\s?$} { send "DEBIAN_FRONTEND=noninteractive apt upgrade -y\r" }
