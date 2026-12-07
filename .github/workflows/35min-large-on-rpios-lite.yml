@@ -136,6 +136,9 @@ jobs:
           expect -re {#\s?$} { send "curl -fLo /usr/sbin/iiab https://raw.githubusercontent.com/iiab/iiab-factory/master/iiab\r" }
           expect -re {#\s?$} { send "chmod 0755 /usr/sbin/iiab\r" }
           expect -re {#\s?$} { send "/usr/sbin/iiab --risky\r" }
+
+          expect -re {#\s?$} { send "sudo ufw status verbose\r" }
+          expect -re {#\s?$} { send "sudo iptables -t nat -L POSTROUTING -v -n\r" }
           expect {
               timeout { puts "\nTimed out waiting for IIAB Done"; exit 1 }
               "IIAB Done" { send "\r" }
