@@ -72,6 +72,7 @@ jobs:
 
       - run: sudo ufw status verbose
       - run: sudo iptables -t nat -L POSTROUTING -v -n
+      - run: sudo iptables -L -n
 
       - run: iiab-summary
       - run: diff /opt/iiab/iiab/.github/workflows/tests/expected_state_large2604.yml /etc/iiab/iiab_state.yml --color    # Final validation
