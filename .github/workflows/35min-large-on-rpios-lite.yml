@@ -137,8 +137,11 @@ jobs:
           expect -re {#\s?$} { send "/usr/sbin/iiab --risky\r" }
 
           expect -re {#\s?$} { send "sudo ufw status verbose\r" }
-          expect -re {#\s?$} { send "sudo iptables -t nat -L POSTROUTING -v -n\r" }
           expect -re {#\s?$} { send "sudo iptables -L -n\r" }
+          expect -re {#\s?$} { send "sudo lsmod\r" }
+          expect -re {#\s?$} { send "sudo /usr/bin/iiab-gen-iptables\r" }
+          expect -re {#\s?$} { send "sudo systemctl status iiab-gen-iptables.service\r" }
+          expect -re {#\s?$} { send "sudo iptables -t nat -L POSTROUTING -v -n\r" }
           expect {
               timeout { puts "\nTimed out waiting for IIAB Done"; exit 1 }
               "IIAB Done" { send "\r" }
