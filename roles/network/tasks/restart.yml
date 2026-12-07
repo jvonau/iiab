@@ -28,6 +28,7 @@
   when: captiveportal_enabled or iiab_gateway_enabled
   systemd:
     name: iiab-gen-iptables.service
+    enabled: yes
     daemon_reload: yes
     state: restarted
 
