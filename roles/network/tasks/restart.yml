@@ -26,7 +26,7 @@
 
 - name: Enable UFW
   community.general.ufw:
-    state: reload
+    state: reloaded
 
     ### discuss open ports on WAN - should just go though nginx ###
     ### To Do transmission pbx etc.... that need to respond on WAN ###
