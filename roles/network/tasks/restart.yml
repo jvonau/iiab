@@ -1,4 +1,4 @@
-- name: Generate UFW rule set
+- name: Generate UFW base rule set
   shell: |
     ufw enable
     # free access to IIAB and oneway access LAN to WAN
@@ -11,7 +11,7 @@
     {% endif %}
     ufw default allow outgoing on {{ iiab_wan_iface }}
     # Backwards compatible for un-upgraded local_vars files out in the wild.
-    {% if ports_externally_visible >= 1 %}
+    {% if ip6_open_ssh %}
     ufw allow in on {{ iiab_wan_iface }} to any port {{ sshd_port }} proto tcp
     {% endif %}
     # Backwards compatible for un-upgraded local_vars files out in the wild.
@@ -20,16 +20,20 @@
     {% endif %}
     # 0 is no access
     ufw default deny incoming on {{ iiab_wan_iface }}
+    ### discuss open ports on WAN - should just go though nginx ###
+    ### To Do transmission pbx etc.... that need to respond on WAN ###
   register: ufw_shell
   changed_when: ufw_shell.rc == 0
   failed_when: ufw_shell.rc != 0
 
+- name: Generate UFW open WAN rule set
+  include_tasks: ufw.yml
+  when: ports_externally_visible >= 3
+
 - name: Enable UFW
   community.general.ufw:
     state: reloaded
-
-    ### discuss open ports on WAN - should just go though nginx ###
-    ### To Do transmission pbx etc.... that need to respond on WAN ###
+  when: rpi_image is undefined
 
 # UFW does not provide MASQ directly
 - name: Enable iiab-gen-iptables.service
