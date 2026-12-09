@@ -27,7 +27,7 @@
   ignore_errors: yes
   failed_when: false
 
-- name: If the above failed - give instructions
+- name: Missing UFW - give instructions
   fail:
     msg: "Running newer code on an old install please run: sudo ' ./runrole network --reinstall ' from {{ iiab_dir }}"
   when: ufw_shell.rc == 127
