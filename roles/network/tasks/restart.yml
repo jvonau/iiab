@@ -24,7 +24,7 @@
     ### To Do transmission pbx etc.... that need to respond on WAN ###
   register: ufw_shell
   changed_when: ufw_shell.rc == 0
-  failed_when: ufw_shell.rc != 0
+  failed_when: false
 
 - name: If the above failed - give instructions
   debug:
@@ -38,7 +38,6 @@
 - name: Enable UFW
   community.general.ufw:
     state: reloaded
-  when: rpi_image is undefined
 
 # UFW does not provide MASQ directly
 - name: Enable iiab-gen-iptables.service
