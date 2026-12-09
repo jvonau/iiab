@@ -41,13 +41,12 @@
     state: reloaded
 
 # UFW does not provide MASQ directly
-- name: Enable iiab-gen-iptables.service
+- name: Enable and Restart iiab-gen-iptables.service
   systemd:
     name: iiab-gen-iptables.service
     enabled: yes
     daemon_reload: yes
     state: restarted
-  when: captiveportal_enabled or iiab_gateway_enabled
 
 - name: Restart wpa_supplicant service
   systemd:
