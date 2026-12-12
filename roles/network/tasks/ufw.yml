@@ -59,7 +59,7 @@
     {% endif %}
 
     # free access to IIAB and oneway access LAN to WAN
-    {% if iiab_lan_iface != "none" %}
+    {% if iiab_lan_iface == "br0" %}
     ufw allow out on {{ iiab_lan_iface }} to {{ iiab_lan_network }}
     ufw allow in on {{ iiab_lan_iface }} from {{ iiab_lan_network }}
     ufw allow out on {{ iiab_lan_iface }} to ::/0
