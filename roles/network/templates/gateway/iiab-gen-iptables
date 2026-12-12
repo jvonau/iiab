@@ -125,7 +125,7 @@ ensure_chain IIAB-FORWARD -t filter
 ensure_chain IIAB-PREROUTING -t nat
 ensure_chain IIAB-POSTROUTING -t nat
 
-ensure_jump IIAB-FORWARD -t filter
+ensure_jump FORWARD IIAB-FORWARD -t filter
 ensure_jump PREROUTING IIAB-PREROUTING -t nat
 ensure_jump POSTROUTING IIAB-POSTROUTING -t nat
 
