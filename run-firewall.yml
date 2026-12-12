@@ -1,0 +1,24 @@
+---
+- hosts: all
+  become: yes
+
+  vars_files:
+    - vars/default_vars.yml
+    - /etc/iiab/local_vars.yml
+    - /etc/iiab/iiab_state.yml
+    - roles/network/defaults/main.yml
+
+
+  roles:
+    - { role: 0-init }
+
+  tasks:
+    - name: Do network
+      include_tasks: "{{ item }}"
+      loop:
+        - roles/network/tasks/detected_network.yml
+        - roles/network/tasks/restart.yml
+      when:
+        - not is_proot
+        - network_installed is defined
+
