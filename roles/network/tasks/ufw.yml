@@ -80,3 +80,10 @@
 - name: Enable UFW
   community.general.ufw:
     state: enabled
+
+- name: Record IIAB_WAN_DEVICE={{ iiab_wan_iface }} to {{ iiab_env_file }}
+  lineinfile:
+    path: "{{ iiab_env_file }}"
+    regexp: '^IIAB_WAN_DEVICE=*'
+    line: 'IIAB_WAN_DEVICE={{ iiab_wan_iface }}'
+    state: present

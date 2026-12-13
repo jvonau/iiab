@@ -10,4 +10,4 @@ if [ ! -f run-firewall.yml ]; then
     exit 1
 fi
 
-ansible-playbook -i $INVENTORY $PLAYBOOK --connection=local
+ansible-playbook -i $INVENTORY $PLAYBOOK --connection=local --extra-vars {\"skip_record\":True}

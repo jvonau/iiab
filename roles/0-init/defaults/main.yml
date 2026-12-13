@@ -42,3 +42,5 @@ FQDN_changed: False
 # possibly change if roles/network becomes optional per PR #2876 ?
 no_net_restart: False
 #no_NM_reload: False    # 2021-07-30: Was used in roles/network/tasks/fedora/*
+
+skip_record: False

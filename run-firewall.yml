@@ -1,6 +1,7 @@
 ---
 - hosts: all
   become: yes
+  gather_facts: false
 
   vars_files:
     - vars/default_vars.yml
@@ -8,6 +9,13 @@
     - /etc/iiab/iiab_state.yml
     - roles/network/defaults/main.yml
 
+  pre_tasks:
+    - name: Gather minimal facts
+      setup:
+        gather_subset:
+          - 'local'
+          - 'hardware'
+          - 'network'
 
   roles:
     - { role: 0-init }
