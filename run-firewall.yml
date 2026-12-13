@@ -17,7 +17,7 @@
       include_tasks: "{{ item }}"
       loop:
         - roles/network/tasks/detected_network.yml
-        - roles/network/tasks/restart.yml
+        - roles/network/tasks/ufw.yml
       when:
         - not is_proot
         - network_installed is defined
