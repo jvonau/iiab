@@ -238,6 +238,13 @@ if [ "$wan" != "none" ]; then
         ufw allow in on $wan from 0.0.0.0/0 to any port {{ samba_udp_ports }} proto udp
         ufw allow in on $wan from 0.0.0.0/0 to any port {{ samba_tcp_mports }} proto tcp
     fi
+
+    # 5 = all but databases
+    if [ "$ports_externally_visible" -eq 5 ]; then
+        for db_port in 111 3306 5432 5984; do
+            ufw deny in on "$wan" to any port "$db_port"
+        done
+    fi
 fi
 
 if [ "$lan" != "none" ]; then
