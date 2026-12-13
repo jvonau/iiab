@@ -183,13 +183,13 @@ ensure_jump POSTROUTING IIAB-POSTROUTING -t nat
 ufw default deny incoming
 ufw default deny outgoing
 ufw default reject routed
-ufw allow out on $wan
 
 while ufw status numbered | grep -q '^\[ *[0-9]\+\]'; do
     ufw --force delete 1 >/dev/null
 done
 
 if [ "$wan" != "none" ]; then
+    ufw allow out on $wan
 
     # 0.0.0.0/0 means IPv4 only - without both
     # 1 = ssh only
@@ -204,10 +204,10 @@ if [ "$wan" != "none" ]; then
         # https://github.com/iiab/iiab/blob/master/roles/0-init/tasks/main.yml#L87-L95
         ufw allow in on $wan to any port {{ nginx_port }} proto tcp
     fi
-    if is_true "transmission_enabled"; then
+    if is_true "$transmission_enabled"; then
         ufw allow in on $wan to any port {{ transmission_peer_port }} proto tcp
     fi
-    if is_true "internetarchive_enabled"; then
+    if is_true "$internetarchive_enabled"; then
         ufw allow in on $wan to any port {{ internetarchive_port }} proto tcp
     fi
 
@@ -218,7 +218,7 @@ if [ "$wan" != "none" ]; then
         ufw allow in on $wan from 0.0.0.0/0 to any port {{ jupyterhub_port }} proto tcp
         ufw allow in on $wan from 0.0.0.0/0 to any port {{ kiwix_port }} proto tcp
         ufw allow in on $wan from 0.0.0.0/0 to any port {{ kolibri_http_port }} proto tcp
-        ufw allow in on $wan from 0.0.0.0/0 to any port {{ luanti_port }} proto tcp
+        ufw allow in on $wan from 0.0.0.0/0 to any port {{ luanti_port }} proto udp
         ufw allow in on $wan from 0.0.0.0/0 to any port {{ mosquitto_port }} proto tcp
         ufw allow in on $wan from 0.0.0.0/0 to any port {{ nodered_port }} proto tcp
         ufw allow in on $wan from 0.0.0.0/0 to any port {{ sugarizer_port }} proto tcp
@@ -271,7 +271,7 @@ if [ "$lan" != "none" ]; then
     # We only MASQ IPv4 iiab_lan_network is to be clear about from where
     # deals with the filter table MASQ is dealt with in the nat table above
     if is_true "$iiab_gateway_enabled"; then
-        ufw route allow in on br0 from $lan_ip/$lan_netmask out on $wan
+        ufw route allow in on $lan from $lan_ip/$lan_netmask out on $wan
     # REJECT policy
     #else
     #    $IPTABLES -A IIAB-FORWARD -i $lan -o $wan -j REJECT --reject-with icmp-host-unreachable
