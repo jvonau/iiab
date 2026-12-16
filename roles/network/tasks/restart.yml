@@ -39,8 +39,8 @@
   #when: captiveportal_enabled or iiab_gateway_enabled
 # would cover suppressing generating host0 in images
 # but the gateway detection added needs to seed $wan
-#- name: Run /usr/bin/iiab-gen-iptables
-#  command: /usr/bin/iiab-gen-iptables
+- name: Run /usr/bin/iiab-gen-iptables
+  command: /usr/bin/iiab-gen-iptables
 
 # The aboves takes a bit to load
 #- name: Waiting {{ hostapd_wait }} seconds for network to stabilize for ap0/wld0
