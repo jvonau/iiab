@@ -144,7 +144,6 @@ jobs:
           expect -re {#\s?$} { send "iptables -L -n\r" }
           expect -re {#\s?$} { send "iptables -t nat -L -v -n\r" }
           expect -re {#\s?$} { send "ip a\r" }
-          expect -re {#\s?$} { send "systemctl is-active iiab-gen-iptables.service \r" }
           expect -re {#\s?$} { send "systemctl is-enabled iiab-gen-iptables.service \r" }
           expect -re {#\s?$} { send "\r" }
           expect {

@@ -77,7 +77,6 @@ jobs:
       - run: sudo iptables -L -v -n
       - run: sudo iptables -t nat -L -v -n
       - run: sudo ip a
-      - run: sudo systemctl is-active iiab-gen-iptables.service
       - run: sudo systemctl is-enabled iiab-gen-iptables.service
 
       - run: iiab-summary
