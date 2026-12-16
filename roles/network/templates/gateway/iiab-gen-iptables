@@ -409,8 +409,8 @@ if [ -n "$NAT_RULES" ]; then
     } >> "$BEFORE_RULES"
 fi
 
-ufw --force enable
-#ufw reload
+ufw disable
+ufw enable
 
 # The 'iiab-internet-on|off' commands rerun this script but not the
 # captiveportal role, so activate or remove its rendered dnsmasq fragment here.
