@@ -267,8 +267,8 @@ fi
 # legacy flush below and applies to any packet that no chain accepts.
 #$IPTABLES -P FORWARD DROP
 
-#ensure_chain IIAB-PREROUTING -t nat
-#ensure_chain IIAB-POSTROUTING -t nat
+ensure_chain PREROUTING -t nat
+ensure_chain POSTROUTING -t nat
 
 #ensure_jump PREROUTING IIAB-PREROUTING -t nat
 #ensure_jump POSTROUTING IIAB-POSTROUTING -t nat
