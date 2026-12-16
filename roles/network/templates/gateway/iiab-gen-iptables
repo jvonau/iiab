@@ -267,6 +267,8 @@ fi
 # legacy flush below and applies to any packet that no chain accepts.
 #$IPTABLES -P FORWARD DROP
 
+ufw disable > /dev/null
+
 ensure_chain PREROUTING -t nat
 ensure_chain POSTROUTING -t nat
 
@@ -278,9 +280,9 @@ ensure_chain POSTROUTING -t nat
 # New to iptables?  Run/read 'man iptables' & 'man iptables-extensions'
 
 # set policies
-ufw default deny incoming
-ufw default allow outgoing
-ufw default reject routed
+ufw default deny incoming > /dev/null
+ufw default allow outgoing > /dev/null
+ufw default reject routed > /dev/null
 
 # use to prevent creation of dated backup files with ufw --force reset
 #while ufw status numbered | grep -q '^\[ *[0-9]\+\]'; do
@@ -409,8 +411,7 @@ if [ -n "$NAT_RULES" ]; then
     } >> "$BEFORE_RULES"
 fi
 
-ufw disable
-ufw enable
+ufw --force enable
 
 # The 'iiab-internet-on|off' commands rerun this script but not the
 # captiveportal role, so activate or remove its rendered dnsmasq fragment here.
