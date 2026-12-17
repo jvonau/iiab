@@ -6,7 +6,7 @@
 - name: AZURACAST
   include_role:
     name: azuracast
-  when: azuracast_install and not is_proot and rpi_model == "none"
+  when: azuracast_install and not is_proot
 
 # Porting to Python 3 is complete: does this belong elsewhere?
 - name: CAPTIVE PORTAL
