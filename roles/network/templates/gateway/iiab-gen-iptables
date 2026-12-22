@@ -194,7 +194,7 @@ do_wan() {
             # covers both but there is an AI dispute over policy handling for IPv4
             #ufw route reject in on "$lan" out on "$target_wan" to any port 443 proto tcp comment 'iiab-gen-iptables'
             ufw route reject in on "$lan" from {{ iiab_lan_network }} out on "$target_wan" to any port 443 proto tcp comment 'iiab-gen-iptables'
-            ufw route reject in on "$lan" from ::/0 out on "$target_wan" to any port 443 proto tcp comment 'iiab-gen-iptables'
+            ufw route reject in on "$lan" from any out on "$target_wan" to any port 443 proto tcp comment 'iiab-gen-iptables'
             # Fast-fail external IPv6 HTTPS (443) with TCP RST
             FWD6_RULES="${FWD6_RULES}-A ufw6-before-forward -i ${lan} -p tcp --dport 443 ! -d fe80::/10 -j REJECT --reject-with tcp-reset\n"
         fi
@@ -209,7 +209,7 @@ do_wan() {
             # covers both but there is an AI dispute over policy handling for IPv4
             #ufw route reject in on "$lan" out on "$target_wan" to any port 443 proto tcp comment 'iiab-gen-iptables'
             ufw route reject in on "$lan" from {{ iiab_lan_network }} out on "$target_wan" to any port 443 proto tcp comment 'iiab-gen-iptables'
-            ufw route reject in on "$lan" from ::/0 out on "$target_wan" to any port 443 proto tcp comment 'iiab-gen-iptables'
+            ufw route reject in on "$lan" from any out on "$target_wan" to any port 443 proto tcp comment 'iiab-gen-iptables'
             # Fast-fail external IPv6 HTTPS (443)
             FWD6_RULES="${FWD6_RULES}-A ufw6-before-forward -i ${lan} -p tcp --dport 443 ! -d fe80::/10 -j REJECT --reject-with tcp-reset\n"
         fi
@@ -248,6 +248,8 @@ do_filter6() {
         echo "# BEGIN IIAB6"
         echo "*filter"
         echo ":ufw6-before-forward - [0:0]"
+        echo ":IIAB6-FORWARD - [0:0]"
+        echo "-A ufw6-before-forward -j IIAB6-FORWARD"
         printf "%b" "$FWD6_RULES"
         echo "COMMIT"
         echo "# END IIAB6"
@@ -488,12 +490,15 @@ if [ "$lan" != "none" ] && { ! is_true "$iiab_gateway_enabled" || is_true "$bloc
     # covers both but there is an AI dispute over policy handling for IPv4
     #ufw route reject in on "$lan" to any port 853 comment 'iiab-gen-iptables'
     ufw route reject in on "$lan" from {{ iiab_lan_network }} to any port 853 comment 'iiab-gen-iptables'
-    ufw route reject in on "$lan" from ::/0 to any port 853 comment 'iiab-gen-iptables'
+    ufw route reject in on "$lan" from any to any port 853 comment 'iiab-gen-iptables'
+    # Fast-fail external IPv6 HTTPS (443) with TCP RST in offline mode or when gw_block_https is enabled
+    FWD6_RULES="${FWD6_RULES}-A IIAB6-FORWARD -i ${lan} -p tcp --dport 443 ! -d fe80::/10 -j REJECT --reject-with tcp-reset\n"
     # Fast-fail external IPv6 DNS (53), DoT (TCP 853), and DoQ (UDP 853)
-    FWD6_RULES="${FWD6_RULES}-A ufw6-before-forward -i ${lan} -p tcp --dport 53 ! -d fe80::/10 -j REJECT --reject-with tcp-reset\n"
-    FWD6_RULES="${FWD6_RULES}-A ufw6-before-forward -i ${lan} -p tcp --dport 853 ! -d fe80::/10 -j REJECT --reject-with tcp-reset\n"
-    FWD6_RULES="${FWD6_RULES}-A ufw6-before-forward -i ${lan} -p udp --dport 853 ! -d fe80::/10 -j REJECT --reject-with icmp6-port-unreachable\n"
-    FWD6_RULES="${FWD6_RULES}-A ufw6-before-forward -i ${lan} -p udp --dport 53 ! -d fe80::/10 -j REJECT --reject-with icmp6-port-unreachable\n"
+    FWD6_RULES="${FWD6_RULES}-A IIAB6-FORWARD -i ${lan} -p tcp --dport 53 ! -d fe80::/10 -j REJECT --reject-with tcp-reset\n"
+    FWD6_RULES="${FWD6_RULES}-A IIAB6-FORWARD -i ${lan} -p udp --dport 53 ! -d fe80::/10 -j REJECT --reject-with icmp6-port-unreachable\n"
+    FWD6_RULES="${FWD6_RULES}-A IIAB6-FORWARD -i ${lan} -p tcp --dport 853 ! -d fe80::/10 -j REJECT --reject-with tcp-reset\n"
+    FWD6_RULES="${FWD6_RULES}-A IIAB6-FORWARD -i ${lan} -p udp --dport 853 ! -d fe80::/10 -j REJECT --reject-with icmp6-port-unreachable\n"
+
     # Redirect dns requests to dnsmasq
     NAT_PRE="${NAT_PRE}-A IIAB-PREROUTING -i ${lan} -p tcp --dport 53 ! -d ${lan_ip} -j DNAT --to-destination ${lan_ip}:53\n"
     NAT_PRE="${NAT_PRE}-A IIAB-PREROUTING -i ${lan} -p udp --dport 53 ! -d ${lan_ip} -j DNAT --to-destination ${lan_ip}:53\n"
@@ -560,9 +565,31 @@ fi
 while $IPTABLES -t nat -C PREROUTING -j IIAB-PREROUTING 2>/dev/null; do
     $IPTABLES -t nat -D PREROUTING -j IIAB-PREROUTING
 done
+if $IPTABLES -t nat -S IIAB-PREROUTING >/dev/null 2>&1; then
+    $IPTABLES -t nat -F IIAB-PREROUTING
+    $IPTABLES -t nat -X IIAB-PREROUTING
+fi
+
 while $IPTABLES -t nat -C POSTROUTING -j IIAB-POSTROUTING 2>/dev/null; do
     $IPTABLES -t nat -D POSTROUTING -j IIAB-POSTROUTING
 done
+if $IPTABLES -t nat -S IIAB-POSTROUTING >/dev/null 2>&1; then
+    $IPTABLES -t nat -F IIAB-POSTROUTING
+    $IPTABLES -t nat -X IIAB-POSTROUTING
+fi
+
+# Deleting the jump (-D ufw6-before-forward -j IIAB6-FORWARD) prevents duplicate jumps in
+# ufw6-before-forward when ip6tables-restore --noflush re-applies /etc/ufw/before6.rules.
+while $IP6TABLES -C ufw6-before-forward -j IIAB6-FORWARD 2>/dev/null; do
+    $IP6TABLES -D ufw6-before-forward -j IIAB6-FORWARD
+done
+# Flushing the chain (-F IIAB6-FORWARD) clears out old rules inside IIAB6-FORWARD
+# (including when FWD6_RULES becomes empty after switching to open gateway mode).
+if $IP6TABLES -S IIAB6-FORWARD >/dev/null 2>&1; then
+    $IP6TABLES -F IIAB6-FORWARD
+    $IP6TABLES -X IIAB6-FORWARD
+fi
+
 # Flush DOCKER-USER before ufw reload so rules in after.rules do not duplicate
 if $IPTABLES -S DOCKER-USER >/dev/null 2>&1; then
     $IPTABLES -F DOCKER-USER
@@ -570,6 +597,7 @@ fi
 if $IP6TABLES -S DOCKER-USER >/dev/null 2>&1; then
     $IP6TABLES -F DOCKER-USER
 fi
+
 if ! is_ufw_enabled; then
     # and enable
     ufw --force enable
