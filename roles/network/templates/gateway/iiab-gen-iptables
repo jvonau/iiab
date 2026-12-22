@@ -248,9 +248,9 @@ write_docker_user_rules() {
 
             # Level 3+ exposes common IIAB services on IPv4 (matching do_wan level 3)
             if [ "$proto" = "v4" ] && [ "$ports_externally_visible" -ge 3 ] && is_true "$azuracast_enabled"; then
-                docker_rules="${docker_rules}-A DOCKER-USER -i ${dev} -p tcp --dport ${azuracast_http_port} -j RETURN\n"
-                docker_rules="${docker_rules}-A DOCKER-USER -i ${dev} -p tcp --dport ${azuracast_https_port} -j RETURN\n"
-                docker_rules="${docker_rules}-A DOCKER-USER -i ${dev} -p tcp --dport ${azuracast_ports} -j RETURN\n"
+                docker_rules="${docker_rules}-A DOCKER-USER -i ${dev} -p tcp -m conntrack --ctorigdstport ${azuracast_http_port} -j RETURN\n"
+                docker_rules="${docker_rules}-A DOCKER-USER -i ${dev} -p tcp -m conntrack --ctorigdstport ${azuracast_https_port} -j RETURN\n"
+                docker_rules="${docker_rules}-A DOCKER-USER -i ${dev} -p tcp -m conntrack --ctorigdstport ${azuracast_ports} -j RETURN\n"
             fi
 
             # Level 5 = all ports except databases
@@ -277,6 +277,7 @@ write_docker_user_rules() {
         echo "COMMIT"
         echo "# END IIAB DOCKER"
     } >> "$rules_file"
+}
 
 do_docker_user() {
     write_docker_user_rules "$AFTER_RULES" "$IPTABLES" "v4"
@@ -298,7 +299,6 @@ echo "wan: $wan"
 echo "found: $found"
 echo "iiab_gateway_enabled: $iiab_gateway_enabled"
 echo
-found=$(get_wan_devs)
 
 if [ -n "$found" ] && ! printf '%s\n' "$found" | grep -qxF -- "$wan"; then
     echo "wan: not in iiab.env"
