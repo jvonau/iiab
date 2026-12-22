@@ -12,7 +12,7 @@
 #   1 = only IPv4 ssh                                                          #
 #   2 = both IPv4 & IPv6 http-or-https (for Admin Console's box.lan/admin too) #
 #   3 = only IPv4 ssh + http-or-https + common IIAB services <--  DEFAULT      #
-#   Note: Transmission & Internet Archive both open IPv6 also                  #                                                      #
+#   Note: Transmission, Internet Archive & PBX all open IPv6 also              #
 #   4 = only IPv4 ssh + http-or-https + common IIAB services + Samba           #
 #   5 = all but databases                                                      #
 #                                                                              #
