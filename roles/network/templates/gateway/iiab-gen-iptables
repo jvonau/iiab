@@ -199,7 +199,7 @@ do_wan() {
         else
             # ufw's default 'reject routed' sends ICMP, not a TCP reset.  Reject HTTPS
             # explicitly so clients fail fast instead of retrying (captive portal).
-            ufw route reject in on "$lan" from {{ iiab_lan_network }} out on "$target_wan" to any port 443 proto tcp comment 'iiab-gen-iptables'
+            ufw route reject in on "$lan" out on "$target_wan" to any port 443 proto tcp comment 'iiab-gen-iptables'
         fi
     fi
 }
