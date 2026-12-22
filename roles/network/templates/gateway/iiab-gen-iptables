@@ -459,7 +459,7 @@ if [ "$lan" != "none" ] && { ! is_true "$iiab_gateway_enabled" || is_true "$bloc
     NAT_PRE="${NAT_PRE}-A IIAB-PREROUTING -i ${lan} -p tcp --dport 53 ! -d ${lan_ip} -j DNAT --to-destination ${lan_ip}:53\n"
     NAT_PRE="${NAT_PRE}-A IIAB-PREROUTING -i ${lan} -p udp --dport 53 ! -d ${lan_ip} -j DNAT --to-destination ${lan_ip}:53\n"
 fi
-if ! { is_true "$iiab_gateway_enabled" || is_true "$gw_block_https"; }; then
+if { ! is_true "$iiab_gateway_enabled" || is_true "$gw_block_https"; }; then
     FWD6_RULES="${FWD6_RULES}-A IIAB6-FORWARD -i ${lan} -p tcp --dport 443 ! -d fe80::/10 -j REJECT --reject-with tcp-reset\n"
 fi
 
