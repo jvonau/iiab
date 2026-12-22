@@ -132,6 +132,8 @@ jobs:
           expect "login: " { send "root\r" }
 
           expect -re {#\s?$} { send "ip a\r" }
+          expect -re {#\s?$} { send "iptables -L -v -n\r" }
+          expect -re {#\s?$} { send "ip6tables -L -v -n\r" }
           expect -re {#\s?$} { send "apt update\r" }
           expect -re {#\s?$} { send "mkdir -p /etc/initramfs-tools/conf.d && echo 'MODULES=most' > /etc/initramfs-tools/conf.d/nspawn.conf\r" }
           expect -re {#\s?$} { send "DEBIAN_FRONTEND=noninteractive apt upgrade -y\r" }
@@ -141,7 +143,8 @@ jobs:
           expect -re {#\s?$} { send "/usr/sbin/iiab --risky\r" }
 
           expect -re {#\s?$} { send "ufw status verbose\r" }
-          expect -re {#\s?$} { send "iptables -L -n\r" }
+          expect -re {#\s?$} { send "iptables -L -v -n\r" }
+          expect -re {#\s?$} { send "ip6tables -L -v -n\r" }
           expect -re {#\s?$} { send "iptables -t nat -L -v -n\r" }
           expect -re {#\s?$} { send "ip a\r" }
           expect -re {#\s?$} { send "systemctl is-enabled iiab-gen-iptables.service\r" }
